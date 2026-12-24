@@ -93,7 +93,7 @@ function openRoom(doc) {
 }
 function App({ initial }) {
   const [doc, set] = state(initial),
-    [page, go] = state(0),
+    [page, setPage] = state(0),
     [modal, show] = state(null),
     [me, choose] = state(Number(localStorage[doc._id] || 0)),
     [busy, lock] = state(false),
@@ -171,6 +171,10 @@ function App({ initial }) {
           : [entry, ...items],
     });
   }
+  function go(i) {
+    setPage(i);
+    window.scrollTo(0, 0);
+  }
   function panel(t) {
     const Icon = icons[t],
       list = items.filter((x) => x.type === t),
@@ -182,7 +186,8 @@ function App({ initial }) {
           (i < x.count ? (i === x.p ? x.amount : 0) - x.amount / x.count : 0),
         0,
       );
-    const b = balance(me);
+    const b = balance(me),
+      percent = Math.round((done * 100) / list.length) || 0;
     return (
       <section key={t} className={"t" + t}>
         <div className="line">
@@ -199,6 +204,11 @@ function App({ initial }) {
           </button>
         </div>
         <div className="summary">
+          {t === 1 && (
+            <div className="coins" aria-hidden="true">
+              <span>₹</span>
+            </div>
+          )}
           {t === 1 ? (
             <>
               <small>
@@ -224,10 +234,8 @@ function App({ initial }) {
                   {done} of {list.length} {t === 2 ? "done" : "bought"}
                 </small>
               </div>
-              <div className="track">
-                <div
-                  style={{ width: ((done / list.length) * 100 || 0) + "%" }}
-                />
+              <div className="ring" style={{ "--progress": percent + "%" }}>
+                <span>{percent}%</span>
               </div>
             </>
           )}
@@ -279,7 +287,23 @@ function App({ initial }) {
                 onClick={() => show(x)}
               >
                 <div>
-                  <b>{x.name}</b>
+                  <b>
+                    {t === 3 && (
+                      <span aria-hidden="true" className="food">
+                        {{
+                          milk: "🥛",
+                          eggs: "🥚",
+                          bread: "🍞",
+                          bananas: "🍌",
+                          rice: "🍚",
+                          apples: "🍎",
+                          coffee: "☕",
+                          tomatoes: "🍅",
+                        }[x.name.toLowerCase()] || "🛍️"}
+                      </span>
+                    )}
+                    {x.name}
+                  </b>
                   {t === 1 && (
                     <small>
                       {x.p === me ? "You" : m[x.p]} paid · {dateLabel(x.date)}
@@ -370,7 +394,7 @@ function App({ initial }) {
           </div>
         </aside>
         <div className="heading">
-          <h1>{tabs[page]}</h1>
+          <h1>{page ? tabs[page] : "Hi, " + m[me] + " 👋"}</h1>
           <button className="primary" onClick={() => add(page)}>
             <Plus size={19} />
             Add {page ? types[page] : "new"}

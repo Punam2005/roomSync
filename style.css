@@ -363,99 +363,403 @@ hr {
   gap: 18px;
   flex-wrap: wrap;
 }
-@media (max-width: 1040px) {
+body {
+  background: #f7f6fb;
+  color: #241e41;
+}
+.logo i,
+.primary {
+  background: linear-gradient(115deg, #8551ef, #5939da);
+  box-shadow: 0 5px 12px #6537ce26;
+}
+.tabs .active {
+  background: #f0ebff;
+  color: #6337da;
+}
+button {
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    color 0.2s;
+}
+button:active {
+  transform: scale(0.96);
+}
+button:hover,
+.more {
+  color: #643ad0;
+}
+.primary:hover {
+  color: white;
+  transform: translateY(-2px);
+}
+aside {
+  padding: 34px 42px;
+  background:
+    linear-gradient(90deg, #e7dfff 7%, #e7dfff 29%, transparent 56%),
+    url(/hills.svg) right bottom / 72% 100% no-repeat,
+    #e7dfff;
+  border-radius: 26px;
+}
+aside h1 {
+  font-size: 44px;
+  color: #31215c;
+  letter-spacing: -2px;
+}
+aside small,
+.people button {
+  color: #544674;
+}
+.people .invite {
+  color: #5932bc;
+  background: white;
+  border-radius: 24px;
+}
+.heading {
+  margin: 28px 0 18px;
+}
+.heading h1 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.primary {
+  flex: none;
+}
+section {
+  --pad: 23px;
+  padding: var(--pad);
+  background: linear-gradient(var(--tint), var(--tint) 156px, white 156px);
+  border: 0;
+  box-shadow:
+    0 6px 24px #31245f0b,
+    0 1px 3px #37285b0d;
+  border-radius: 23px;
+}
+.t1 {
+  --tint: #d4f5e9;
+  --accent: #08765e;
+}
+.t2 {
+  --tint: #e9e1ff;
+  --accent: #7041d5;
+}
+.t3 {
+  --tint: #ffe6d3;
+  --accent: #c95b18;
+}
+section > .line i,
+.plus {
+  background: #ffffffbf;
+  border: none;
+  color: var(--accent);
+}
+.plus {
+  padding: 9px;
+  border-radius: 50%;
+}
+.summary {
+  height: 85px;
+  margin: 4px 0 8px;
+  position: relative;
+}
+.summary .line {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.summary b {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+.summary small {
+  color: #504a62;
+}
+.ring,
+.coins {
+  position: absolute;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  height: 62px;
+  width: 62px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--progress), #ffffffa8 0);
+}
+.ring span {
+  background: var(--tint);
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.coins {
+  background: #ffbb33;
+  transform: rotate(14deg);
+  border: 4px solid #ffe590;
+  box-shadow: 2px 4px #dfa22e;
+  color: #90500d;
+  font-size: 30px;
+  font-weight: 900;
+}
+.coins span {
+  border-radius: 50%;
+  border: 2px solid #efa423;
+  width: 48px;
+  text-align: center;
+  line-height: 44px;
+}
+.row:first-of-type,
+.summary + .row {
+  border: 0;
+}
+.row {
+  gap: 10px;
+}
+.row:hover {
+  background: #faf9fe;
+}
+.box {
+  position: relative;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+}
+.box:after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+.checked {
+  animation: pop 0.3s ease;
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.22);
+  }
+}
+.food {
+  margin-right: 9px;
+  font-size: 20px;
+  vertical-align: middle;
+}
+.entry small {
+  color: #625d73;
+}
+.entry .urgent {
+  background: #fff0ec;
+  color: #b64221;
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.entry > small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.t2 .entry > small {
+  flex: none;
+}
+.more {
+  padding-top: 18px;
+}
+.overlay {
+  z-index: 10;
+}
+@media (max-width: 1100px) {
   article {
-    gap: 12px;
+    gap: 13px;
   }
   section {
-    padding: 16px;
-  }
-  .tabs button {
-    padding: 10px;
-  }
-  aside {
-    background-size:
-      52% auto,
-      cover;
+    --pad: 16px;
   }
   .entry {
     font-size: 14px;
   }
-  .row {
+  .tabs button {
+    padding: 10px;
+  }
+  .row,
+  .entry {
     gap: 7px;
   }
+  aside {
+    background-size:
+      100% 100%,
+      auto 100%;
+  }
 }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   article {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  nav {
-    flex-wrap: wrap;
-    height: auto;
-    padding: 14px 0;
+  article:not(.full) .t3 {
+    grid-column: 1/-1;
   }
-  .tabs {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
+  nav,
+  main {
+    width: 94%;
   }
   .tabs button {
-    font-size: 13px;
+    font-size: 14px;
+    padding: 9px;
+    gap: 5px;
   }
   aside {
-    padding: 22px;
-    min-height: 170px;
+    background-size:
+      100% 100%,
+      85% auto;
+    background-color: #b5a2fa;
+    min-height: 0;
+    padding: 24px;
   }
   aside h1 {
-    font-size: 32px;
-  }
-  section {
-    padding: 22px;
-  }
-  .summary {
-    height: 70px;
+    font-size: 34px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 800px) {
+  nav {
+    height: 66px;
+  }
+  .tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    background: white;
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px #3521700d;
+    gap: 0;
+  }
   .tabs button {
+    flex: 1;
     flex-direction: column;
-    padding: 7px;
     font-size: 12px;
-    gap: 4px;
+    padding: 8px 0;
+  }
+  .tabs svg {
+    width: 21px;
+    height: 21px;
+  }
+  article {
+    margin-bottom: 120px;
   }
   aside {
     margin-top: 16px;
     background-size:
-      300px auto,
-      cover;
-    padding: 20px 18px 118px;
-    background-position: center bottom;
+      100% 100%,
+      auto 100%;
   }
-  aside h1 {
-    max-width: 100%;
-    margin-bottom: 10px;
+  .people .invite {
+    margin-left: 9px;
   }
-  .heading {
-    margin: 20px 0 14px;
+}
+@media (max-width: 680px) {
+  article {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
-  .heading h1 {
-    font-size: 23px;
+  section {
+    --pad: 20px;
   }
-  .primary {
-    padding: 10px 12px;
-    font-size: 14px;
+  nav,
+  main {
+    width: 92%;
   }
   .logo {
     font-size: 21px;
   }
-  .people button {
+  .profile {
+    max-width: 38%;
+    overflow: hidden;
+  }
+  aside {
+    background:
+      linear-gradient(90deg, #e7ddff 0%, #e7ddffeb 29%, transparent 78%),
+      url(/hills.svg) right bottom / auto 100%;
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  aside h1 {
+    font-size: 29px;
+    max-width: 82%;
+    margin: 10px 0 20px;
+    letter-spacing: -1px;
+  }
+  aside small {
     font-size: 12px;
+    color: #382765;
   }
   .people .avatar {
     width: 30px;
     height: 30px;
   }
-  .profile {
-    max-width: 135px;
+  .people button {
+    font-size: 12px;
+    margin-left: 13px;
+    color: #251b44;
+  }
+  .people .invite {
+    padding: 7px 10px;
+  }
+  .heading {
+    margin: 22px 0 15px;
+  }
+  .heading h1 {
+    font-size: 23px;
+  }
+  .primary {
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+  .entry {
+    font-size: 15px;
+  }
+  .plus {
+    padding: 11px;
+  }
+  form {
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .overlay {
+    align-items: end;
+  }
+  input,
+  select {
+    font-size: 16px;
   }
 }
+@media (max-width: 380px) {
+  section {
+    --pad: 13px;
+  }
+  .entry {
+    font-size: 13px;
+  }
+  .people {
+    flex-wrap: wrap;
+  }
+  .entry .avatar {
+    width: 24px;
+    height: 24px;
+  }
+  .summary {
+    margin-bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media(max-width:960px){aside{background-size:100% 100%,82% 100%}}
+@media(max-width:680px){
+aside{background-size:100% 100%,auto 100%}
+.people button:not(.invite){background:#f4eeffed;padding:6px 8px;border-radius:18px}
+}
+@media(max-width:355px){.people span:nth-child(5){display:none}}
