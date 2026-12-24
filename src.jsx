@@ -23,6 +23,41 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
+import "@fontsource-variable/nunito";
+import "./play.css";
+import { Pip, useGuide, lines } from "./Pip";
+function lean(e, magnet = false) {
+  if (e.pointerType !== "mouse") return;
+  const el = e.currentTarget,
+    rect = el.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width - 0.5,
+    y = (e.clientY - rect.top) / rect.height - 0.5;
+  el.style.setProperty(
+    "--lean",
+    magnet
+      ? "translate(" + x * 8 + "px," + y * 8 + "px)"
+      : "rotateX(" + -y * 3 + "deg) rotateY(" + x * 3 + "deg)",
+  );
+}
+function Modal({ children, close }) {
+  const ref = React.useRef();
+  useEffect(() => {
+    const d = ref.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label="RoomSync editor"
+      onCancel={close}
+      onClick={(e) => e.target === ref.current && close()}
+    >
+      {children}
+    </dialog>
+  );
+}
+
 const tabs = ["Overview", "Expenses", "Chores", "Groceries"],
   icons = [LayoutGrid, Wallet, ClipboardCheck, ShoppingCart],
   types = ["", "expense", "chore", "grocery item"];
@@ -98,6 +133,15 @@ function App({ initial }) {
     [me, choose] = state(Number(localStorage[doc._id] || 0)),
     [busy, lock] = state(false),
     [copied, copy] = state(false);
+  const guide = useGuide(page);
+  const [error, report] = state("");
+  useEffect(() => {
+    report("");
+  }, [modal]);
+  function fail(text) {
+    report(text);
+    guide.say("Let’s try again", "curious");
+  }
   const { room: r } = doc,
     { members: m, items } = r;
   useEffect(() => {
@@ -114,8 +158,16 @@ function App({ initial }) {
     try {
       set(await api(doc._id, { room, rev: doc.rev }));
       show(null);
+      guide.say(
+        room.items.some(
+          (item, i) => item.done && items[i]?.id === item.id && !items[i].done,
+        )
+          ? lines.done
+          : lines.saved,
+        "happy",
+      );
     } catch (e) {
-      alert(e.message);
+      fail(e.message);
     } finally {
       lock(false);
     }
@@ -138,19 +190,19 @@ function App({ initial }) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     for (let key in f) f[key] = f[key].trim();
-    if (!f.name) return alert("Enter a name");
+    if (!f.name) return fail("Enter a name");
     if (modal === "create") {
-      if (!f.person) return alert("Enter your name");
+      if (!f.person) return fail("Enter your name");
       api("", { name: f.name, members: [f.person], items: [] })
         .then((d) => {
           openRoom(d);
           location.reload();
         })
-        .catch((e) => alert(e.message));
+        .catch((e) => fail(e.message));
       return;
     }
     if (modal === "room") {
-      if (m.includes(f.name)) return alert("Choose a distinct name");
+      if (m.includes(f.name)) return fail("Choose a distinct name");
       return save({ ...r, members: [...m, f.name] });
     }
     const entry = {
@@ -173,6 +225,10 @@ function App({ initial }) {
   }
   function go(i) {
     setPage(i);
+    guide.say(
+      items.some((x) => !i || x.type === i) ? lines.pages[i] : lines.empty,
+      items.some((x) => !i || x.type === i) ? "normal" : "curious",
+    );
     window.scrollTo(0, 0);
   }
   function panel(t) {
@@ -189,7 +245,11 @@ function App({ initial }) {
     const b = balance(me),
       percent = Math.round((done * 100) / list.length) || 0;
     return (
-      <section key={t} className={"t" + t}>
+      <section
+        onPointerMove={(e) => !page && lean(e)}
+        key={t}
+        className={"t" + t}
+      >
         <div className="line">
           <i>
             <Icon />
@@ -197,6 +257,8 @@ function App({ initial }) {
           <h2>{tabs[t]}</h2>
           <button
             className="plus"
+            onPointerEnter={() => guide.say(lines.tips[t])}
+            onFocus={() => guide.say(lines.tips[t])}
             aria-label={"Add " + types[t]}
             onClick={() => add(t)}
           >
@@ -250,7 +312,12 @@ function App({ initial }) {
             ))}
           </div>
         )}
-        {!list.length && <p>No entries yet. Use + to add one.</p>}
+        {!list.length && (
+          <button className="empty" onClick={() => add(t)}>
+            <Pip mood="curious" />
+            Add your first {types[t]}
+          </button>
+        )}
         {list.slice(0, page ? undefined : t === 1 ? 3 : 4).map((x) => {
           const Symbol = /electric/i.test(x.name)
             ? Zap
@@ -338,9 +405,10 @@ function App({ initial }) {
     );
   }
   return (
-    <>
-      <header>
+    <div className={guide.paused ? "calm" : ""}>
+      <header className={guide.dock ? "docked" : ""}>
         <nav>
+          {guide.mini}
           <button className="logo" onClick={() => go(0)}>
             <i>
               <House size={23} />
@@ -362,12 +430,14 @@ function App({ initial }) {
               );
             })}
           </div>
+          {guide.control}
           <button className="profile" onClick={() => show("room")}>
             {avatar(me)}
             {m[me]}
             <ChevronDown size={16} />
           </button>
         </nav>
+        <div className="progress" />
       </header>
       <main>
         <aside>
@@ -379,7 +449,28 @@ function App({ initial }) {
               day: "numeric",
             })}
           </small>
-          <h1>{r.name}</h1>
+          <h1>Hey, {m[me]}!</h1>
+          <p>
+            {items.filter(
+              (x) => x.type === 2 && !x.done && x.p === me && x.date <= day(),
+            ).length
+              ? "You’ve got chores due. Let’s tackle them!"
+              : "You’re all caught up on chores for today!"}
+          </p>
+          <button
+            className="primary action"
+            onPointerMove={(e) => lean(e, true)}
+            onPointerEnter={() => guide.say(lines.tips[page])}
+            onFocus={() => guide.say(lines.tips[page])}
+            onClick={() => add(page)}
+          >
+            <Plus size={20} />
+            Add {page ? types[page] : "new"}
+          </button>
+          {guide.buddy}
+        </aside>
+        <div className="heading">
+          <h2>{page ? tabs[page] : r.name}</h2>
           <div className="people">
             {m.slice(0, 5).map((_, i) => (
               <span key={i}>{avatar(i)}</span>
@@ -392,25 +483,26 @@ function App({ initial }) {
               Invite
             </button>
           </div>
-        </aside>
-        <div className="heading">
-          <h1>{page ? tabs[page] : "Hi, " + m[me] + " 👋"}</h1>
-          <button className="primary" onClick={() => add(page)}>
-            <Plus size={19} />
-            Add {page ? types[page] : "new"}
-          </button>
+        </div>
+        <div className={error && !modal ? "error" : "notice"} role="status">
+          {!modal && (error || guide.note?.text)}
         </div>
         <article className={page ? "full" : ""}>
           {page ? panel(page) : [1, 2, 3].map(panel)}
         </article>
       </main>
       {modal && (
-        <div
-          className="overlay"
-          onMouseDown={(e) => e.target === e.currentTarget && show(null)}
-          onKeyDown={(e) => e.key === "Escape" && show(null)}
-        >
-          <form onSubmit={submit}>
+        <Modal close={() => show(null)}>
+          <form
+            onInvalid={() => fail("Please check the highlighted field.")}
+            onSubmit={submit}
+          >
+            {error && (
+              <div role="alert" className="error">
+                <Pip mood="curious" />
+                {error}
+              </div>
+            )}
             <div className="line">
               <h2>
                 {modal === "room"
@@ -591,14 +683,25 @@ function App({ initial }) {
               </>
             )}
           </form>
-        </div>
+        </Modal>
       )}
-    </>
+    </div>
   );
 }
 const root = createRoot(document.getElementById("root"));
 const id = location.hash.slice(1) || localStorage.lastRoom;
 (id ? api(id) : api("", seed))
   .then((d) => root.render(<App initial={openRoom(d)} />))
-  .catch((e) => root.render(<p>{e.message}</p>));
+  .catch((e) =>
+    root.render(
+      <main className="lost calm">
+        <Pip mood="curious" />
+        <h1>Lost your room?</h1>
+        <p>{e.message}</p>
+        <button className="primary" onClick={() => location.reload()}>
+          Try again
+        </button>
+      </main>,
+    ),
+  );
 window.onhashchange = () => location.reload();

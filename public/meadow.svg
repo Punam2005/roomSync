@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" preserveAspectRatio="none">
+<defs>
+<g id="cloud" fill="#fffdf4"><path d="M0 50Q6 25 32 28Q52-26 90 21Q117 10 126 37Q150 29 155 50Z"/></g>
+<g id="daisy" fill="white"><circle cy="-7" r="5"/><circle cx="-7" r="5"/><circle cx="7" r="5"/><circle cy="7" r="5"/><circle r="5" fill="#ffc443"/></g>
+</defs>
+<use href="#cloud" transform="translate(460 40) scale(.8)"/><use href="#cloud" transform="translate(1010 75) scale(1.5)"/><use href="#cloud" transform="translate(610 158) scale(.64)"/>
+<path fill="#a8df9d" d="M280 290Q505 154 811 250Q1065 125 1200 179V290"/>
+<path fill="#75ca98" d="M0 266Q130 254 320 281Q598 199 899 290Q1100 209 1200 218V290H0"/>
+<path fill="#45ae84" d="M400 290Q645 240 790 290M950 290Q1070 225 1200 257V290"/>
+<use href="#daisy" x="482" y="259"/><use href="#daisy" x="562" y="238"/><use href="#daisy" x="666" y="272"/><use href="#daisy" x="1128" y="253"/><use href="#daisy" x="1160" y="209"/>
+<path fill="#ffdc4a" stroke="#29233e" stroke-width="3" d="M1106 29q2 23 21 25q-19 2-21 25q-2-23-21-25q19-2 21-25M731 130q2 18 17 20q-15 2-17 20q-2-18-17-20q15-2 17-20"/>
+</svg>

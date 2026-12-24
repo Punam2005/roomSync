@@ -15,3 +15,7 @@ This is a learning project for trusted groups. Anyone with the link can read and
 - style.css defines desktop and mobile layouts. Demo portraits come from randomuser.me.
 - server.mjs serves the Vite build and implements room creation, reads and revision-checked updates using Express and Mongoose.
 - Run npm test with the server running on port 3000 and Chromium at /usr/bin/chromium. The test creates a sample room and verifies sharing and persistence across two browser contexts.
+
+## Interactive design
+
+See [Pip and the dashboard](DESIGN.md) for layout, design tokens, motion settings and interaction tests.
